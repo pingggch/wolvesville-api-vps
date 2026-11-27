@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#090b10" id="meta-theme-color">
+    <title>WAPI — Wolvesville Stats & Clan Tracker v3.0.11</title>
+    <script>
+        (function() {
+            try {
+                var pref = localStorage.getItem('wolvesville_theme') || 'system';
+                var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var resolved = isDark ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', resolved);
+                document.documentElement.setAttribute('data-theme-pref', pref);
+                var meta = document.getElementById('meta-theme-color');
+                if (meta) meta.setAttribute('content', isDark ? '#090b10' : '#f4f6fb');
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="app.css?v=3.0.12">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- ==================== TOP GAMING NAVBAR ==================== -->
+        <header class="gg-navbar">
+            <div class="gg-nav-inner">
+                <!-- Brand -->
+                <a href="#" class="gg-brand nav-link" data-page="dashboard">
+                    <span class="gg-brand-mark" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"/>
+                            <circle cx="17.5" cy="6.5" r="2" fill="#facc15"/>
+                        </svg>
+                    </span>
+                    <span class="gg-brand-text">
+                        <strong>WAPI</strong>
+                        <span class="gg-ver-badge">v3.0.11</span>
+                    </span>
+                </a>
+
+                <!-- Center Desktop Links -->
+                <nav class="gg-nav-links" aria-label="เมนูหลัก">
+                    <a href="#" class="nav-link" data-page="dashboard">
+                        <span class="nav-text">หน้าแรก</span>
+                    </a>
+                    <a href="#" class="nav-link" data-page="player-search">
+                        <span class="nav-text">ผู้เล่น</span>
+                    </a>
+                    <a href="#" class="nav-link" data-page="clan-manager">
+                        <span class="nav-text">แคลน</span>
+                    </a>
+                    <a href="#" class="nav-link" data-page="ranked-hub">
+                        <span class="nav-text">อันดับ</span>
+                    </a>
+                    <a href="#" class="nav-link" data-page="battle-pass">
+                        <span class="nav-text">Battle Pass</span>
+                    </a>
+                    <a href="#" class="nav-link" data-page="shop-events">
+                        <span class="nav-text">ร้านค้า</span>
+                    </a>
+
+                    <!-- Wiki Dropdown -->
+                    <div class="gg-dropdown" id="wiki-dropdown">
+                        <button type="button" class="gg-dropdown-trigger" id="wiki-dropdown-btn">
+                            <span>สารานุกรม</span>
+                            <span class="material-icons">expand_more</span>
+                        </button>
+                        <div class="gg-dropdown-menu">
+                            <a href="#" class="nav-link gg-drop-item" data-page="role-wiki">
+                                <span class="material-icons">recent_actors</span>
+                                <div>
+                                    <strong class="nav-text">บทบาททั้งหมด</strong>
+                                    <small>ข้อมูลบทบาทและสกิลทุกทีม</small>
+                                </div>
+                            </a>
+                            <a href="#" class="nav-link gg-drop-item" data-page="game-modes">
+                                <span class="material-icons">casino</span>
+                                <div>
+                                    <strong class="nav-text">โหมดเกมทั้งหมด</strong>
+                                    <small>Role Rotation & โอกาสสุ่ม</small>
+                                </div>
+                            </a>
+                            <a href="#" class="nav-link gg-drop-item" data-page="quest-wiki">
+                                <span class="material-icons">menu_book</span>
+                                <div>
+                                    <strong class="nav-text">เควสแคลนทั้งหมด</strong>
+                                    <small>รายการเควสทอง / เควสเพชร</small>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Right Controls -->
+                <div class="gg-nav-actions">
+                    <div class="theme-switcher" role="group" aria-label="สลับธีมสี">
+                        <button type="button" class="theme-btn" data-theme-set="system" title="ตามธีมระบบ">
+                            <span class="material-icons">brightness_auto</span>
+                            <span class="theme-btn-label">ระบบ</span>
+                        </button>
+                        <button type="button" class="theme-btn" data-theme-set="light" title="โหมดสว่าง">
+                            <span class="material-icons">light_mode</span>
+                            <span class="theme-btn-label">สว่าง</span>
+                        </button>
+                        <button type="button" class="theme-btn" data-theme-set="dark" title="โหมดมืด">
+                            <span class="material-icons">dark_mode</span>
+                            <span class="theme-btn-label">มืด</span>
+                        </button>
+                    </div>
+
+                    <a href="#" class="gg-icon-btn nav-link" data-page="donate" title="สนับสนุนผู้พัฒนา">
+                        <span class="material-icons" style="color:#ec4899;">favorite</span>
+                    </a>
+                    <a href="#" class="gg-icon-btn nav-link" data-page="settings" title="ตั้งค่า & API Key">
+                        <span class="material-icons">settings</span>
+                    </a>
+                    <button type="button" class="gg-icon-btn gg-mobile-menu-btn" id="mobile-drawer-open" title="เมนูทั้งหมด">
+                        <span class="material-icons">menu</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== MOBILE DRAWER ==================== -->
+        <div class="gg-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+        <aside class="gg-mobile-drawer" id="mobile-drawer" aria-label="เมนูมือถือ">
+            <div class="gg-drawer-head">
+                <div class="gg-brand-text">
+                    <strong>WAPI Tracker</strong>
+                    <span class="gg-ver-badge">v3.0.5</span>
+                </div>
+                <button type="button" class="gg-icon-btn" id="mobile-drawer-close">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="gg-drawer-links">
+                <a href="#" class="nav-link gg-drawer-item" data-page="dashboard"><span class="material-icons">home</span>หน้าแรก</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="player-search"><span class="material-icons">person_search</span>ค้นหาผู้เล่น</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="clan-manager"><span class="material-icons">shield</span>จัดการแคลน</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="ranked-hub"><span class="material-icons">emoji_events</span>อันดับ & แร้งค์</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="battle-pass"><span class="material-icons">military_tech</span>Battle Pass</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="shop-events"><span class="material-icons">storefront</span>ร้านค้า</a>
+                <div class="gg-drawer-sep">สารานุกรม</div>
+                <a href="#" class="nav-link gg-drawer-item" data-page="role-wiki"><span class="material-icons">recent_actors</span>บทบาททั้งหมด</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="game-modes"><span class="material-icons">casino</span>โหมดเกมทั้งหมด</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="quest-wiki"><span class="material-icons">menu_book</span>เควสแคลนทั้งหมด</a>
+                <div class="gg-drawer-sep">ระบบ</div>
+                <a href="#" class="nav-link gg-drawer-item" data-page="donate"><span class="material-icons">favorite</span>สนับสนุนผู้พัฒนา</a>
+                <a href="#" class="nav-link gg-drawer-item" data-page="settings"><span class="material-icons">settings</span>การตั้งค่า & API Key</a>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <main class="gg-main">
+
+            <!-- ==================== 1. HOME / TRACKER HUB ==================== -->
+            <section id="dashboard" class="page-content">
+                <!-- OP.GG / Tracker.gg Hero -->
+                <div class="gg-hero">
+                    <div class="gg-hero-glow"></div>
+                    <div class="gg-hero-content">
+                        <div class="gg-hero-eyebrow">
+                            <span class="gg-pulse-dot"></span>
+                            <span>WOLVESVILLE LIVE TRACKER</span>
+                            <span class="gg-eyebrow-ver">v3.0.5</span>
+                        </div>
+                        <h1 class="gg-hero-title">เช็กสถิติผู้เล่น แคลน และแร้งค์<br><span>Wolvesville</span> ครบในที่เดียว</h1>
+                        <p class="gg-hero-sub">ค้นหาโปรไฟล์ผู้เล่น ส่องอัตราชนะ จัดการเควสแคลนอัตโนมัติ และติดตาม Battle Pass & ร้านค้าแบบเรียลไทม์</p>
+
+                        <!-- Omnibox Search -->
+                        <div class="gg-omnibox">
+                            <div class="gg-omni-modes" id="hero-search-modes">
+                                <button type="button" class="gg-omni-mode active" data-omnimode="player">
+                                    <span class="material-icons">person</span> ผู้เล่น
+                                </button>
+                                <button type="button" class="gg-omni-mode" data-omnimode="clan">
+                                    <span class="material-icons">shield</span> แคลน
+                                </button>
+                            </div>
+                            <div class="gg-omni-input-row">
+                                <span class="material-icons gg-omni-icon">search</span>
+                                <input type="text" id="hero-search-input" placeholder="พิมพ์ชื่อผู้เล่น หรือ Player ID แล้วกด Enter...">
+                                <button type="button" id="hero-search-submit" class="gg-btn-primary">
+                                    ค้นหา
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="gg-quick-pills">
+                            <button type="button" class="gg-qpill gg-qpill-gold" id="hero-my-clan-btn">
+                                <span class="material-icons">star</span> แคลนของฉัน
+                            </button>
+                            <button type="button" class="gg-qpill" onclick="document.querySelector('.gg-nav-links [data-page=ranked-hub]')?.click()">
+                                <span class="material-icons">emoji_events</span> อันดับแร้งค์ Top 100
+                            </button>
+                            <button type="button" class="gg-qpill" onclick="document.querySelector('.gg-nav-links [data-page=battle-pass]')?.click()">
+                                <span class="material-icons">military_tech</span> Battle Pass
+                            </button>
+                            <button type="button" class="gg-qpill" onclick="document.querySelector('.gg-nav-links [data-page=shop-events]')?.click()">
+                                <span class="material-icons">storefront</span> โปรโมชั่นร้านค้า
+                            </button>
+                            <button type="button" class="gg-qpill gg-qpill-purple" onclick="window.redeemApiHat()">
+                                <span class="material-icons">checkroom</span> รับหมวก API Hat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Telemetry Bento Grid -->
+                <div class="gg-bento-3">
+                    <div class="gg-kpi-card">
+                        <div class="gg-kpi-icon gg-kpi-amber"><span class="material-icons">bolt</span></div>
+                        <div class="gg-kpi-meta">
+                            <span class="gg-kpi-label">API Requests วันนี้</span>
+                            <strong class="gg-kpi-val" id="requests-today-only">0</strong>
+                        </div>
+                    </div>
+                    <div class="gg-kpi-card">
+                        <div class="gg-kpi-icon gg-kpi-sky"><span class="material-icons">inventory_2</span></div>
+                        <div class="gg-kpi-meta">
+                            <span class="gg-kpi-label">ไอเทมทั้งหมดในเกม</span>
+                            <strong class="gg-kpi-val" id="available-items">...</strong>
+                        </div>
+                    </div>
+                    <div class="gg-kpi-card">
+                        <div class="gg-kpi-icon gg-kpi-indigo"><span class="material-icons">sensors</span></div>
+                        <div class="gg-kpi-meta">
+                            <span class="gg-kpi-label">สถานะ Wolvesville API</span>
+                            <div class="gg-status-row">
+                                <span id="api-status-dot" class="status-dot"></span>
+                                <span id="api-status-text">กำลังตรวจสอบ...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Traffic Chart Card -->
+                <div class="gg-panel gg-chart-panel">
+                    <div class="gg-panel-head">
+                        <div class="gg-panel-title">
+                            <span class="material-icons">insights</span>
+                            <h3>ปริมาณการใช้งาน API</h3>
+                        </div>
+                        <select id="stats-range-select" class="gg-select">
+                            <option value="minute">60 นาทีล่าสุด</option>
+                            <option value="hour">24 ชั่วโมง</option>
+                            <option value="day" selected>7 วันล่าสุด</option>
+                            <option value="month">30 วันล่าสุด</option>
+                            <option value="year">12 เดือน</option>
+                            <option value="all">ทั้งหมด</option>
+                        </select>
+                    </div>
+                    <div class="gg-chart-wrap">
+                        <canvas id="apiUsageChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Server News & Updates -->
+                <div id="global-announcements-container"></div>
+            </section>
+
+            <!-- ==================== 2. PLAYER TRACKER ==================== -->
+            <section id="player-search" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>ค้นหาโปรไฟล์ผู้เล่น</h2>
+                        <p class="gg-page-sub">ตรวจสอบอัตราชนะ สถิติ Ranked การ์ดบทบาท และประวัติของนักล่าทุกคน</p>
+                    </div>
+                </div>
+
+                <div class="gg-search-bar">
+                    <span class="material-icons">search</span>
+                    <input type="text" id="username-input" placeholder="พิมพ์ชื่อผู้เล่น หรือ Player ID...">
+                    <button id="search-player-btn" class="gg-btn-primary">ค้นหา</button>
+                </div>
+
+                <div id="player-profile-container">
+                    <div class="gg-empty">
+                        <div class="gg-empty-icon"><span class="material-icons">person_search</span></div>
+                        <h3>พร้อมส่องโปรไฟล์ผู้เล่น</h3>
+                        <p>พิมพ์ชื่อในเกมหรือ Player ID ด้านบนเพื่อดูสถิติเต็มรูปแบบ</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 3. CLAN HUB ==================== -->
+            <section id="clan-manager" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>ศูนย์จัดการแคลน (Clan Hub)</h2>
+                        <p class="gg-page-sub">ส่องข้อมูลแคลน เควสที่กำลังทำ สมาชิก บัญชีการเงิน และตั้งเวลาซื้อเควสอัตโนมัติ 24 ชม.</p>
+                    </div>
+                    <button id="my-clan-btn" class="gg-btn-gold">⭐ แคลนของฉัน</button>
+                </div>
+
+                <div class="gg-search-bar">
+                    <span class="material-icons">shield</span>
+                    <input type="text" id="clan-name-input" placeholder="พิมพ์ชื่อแคลน หรือ Clan ID...">
+                    <button id="search-clan-btn" class="gg-btn-primary">ค้นหา</button>
+                </div>
+
+                <div id="clan-content-container">
+                    <div class="gg-empty">
+                        <div class="gg-empty-icon"><span class="material-icons">admin_panel_settings</span></div>
+                        <h3>เลือกแคลนที่ต้องการดูหรือจัดการ</h3>
+                        <p>ค้นหาชื่อแคลนด้านบน หรือกดปุ่ม "แคลนของฉัน" เพื่อเข้าจัดการทันที</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 4. RANKED & HIGHSCORES ==================== -->
+            <section id="ranked-hub" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>อันดับ & แร้งค์ (Leaderboards)</h2>
+                        <p class="gg-page-sub">ตารางอันดับ Ranked ซีซั่นปัจจุบัน และอันดับ XP สูงสุดทั่วโลก</p>
+                    </div>
+                    <button type="button" class="gg-btn-ghost" onclick="window.refreshRankedHub()">
+                        <span class="material-icons">refresh</span> รีเฟรช
+                    </button>
+                </div>
+
+                <div class="gg-tabs" id="ranked-hub-tabs">
+                    <button type="button" class="gg-tab active" data-rtab="ranked">
+                        <span class="material-icons">emoji_events</span> อันดับแร้งค์ (Ranked)
+                    </button>
+                    <button type="button" class="gg-tab" data-rtab="highscores">
+                        <span class="material-icons">leaderboard</span> อันดับ XP สูงสุด
+                    </button>
+                </div>
+
+                <div id="ranked-hub-container">
+                    <div class="gg-loading">
+                        <span class="material-icons loading-spinner">sync</span>
+                        <p>กำลังโหลดข้อมูลอันดับและซีซั่น...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 5. BATTLE PASS ==================== -->
+            <section id="battle-pass" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>Battle Pass ซีซั่นปัจจุบัน</h2>
+                        <p class="gg-page-sub">ตรวจสอบของรางวัลทุกเลเวล ภารกิจประจำช่วง และร้านค้าแลกเหรียญ BP</p>
+                    </div>
+                    <button type="button" class="gg-btn-ghost" onclick="window.refreshBattlePass()">
+                        <span class="material-icons">refresh</span> รีเฟรช
+                    </button>
+                </div>
+
+                <div class="gg-tabs" id="bp-tabs">
+                    <button type="button" class="gg-tab active" data-bptab="season">
+                        <span class="material-icons">military_tech</span> รางวัลซีซั่น
+                    </button>
+                    <button type="button" class="gg-tab" data-bptab="challenges">
+                        <span class="material-icons">task_alt</span> ภารกิจ (Challenges)
+                    </button>
+                    <button type="button" class="gg-tab" data-bptab="shop">
+                        <span class="material-icons">local_mall</span> ร้านค้าเหรียญ BP
+                    </button>
+                </div>
+
+                <div id="battle-pass-container">
+                    <div class="gg-loading">
+                        <span class="material-icons loading-spinner">sync</span>
+                        <p>กำลังโหลดข้อมูล Battle Pass...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 6. SHOP ==================== -->
+            <section id="shop-events" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>ร้านค้า & โปรโมชั่น (Shop)</h2>
+                        <p class="gg-page-sub">โปรโมชั่นหมุนเวียนจำกัดเวลาที่เปิดขายในร้านค้าขณะนี้</p>
+                    </div>
+                    <button type="button" class="gg-btn-ghost" onclick="window.refreshShopEvents()">
+                        <span class="material-icons">refresh</span> รีเฟรช
+                    </button>
+                </div>
+
+                <div id="shop-events-container">
+                    <div class="gg-loading">
+                        <span class="material-icons loading-spinner">sync</span>
+                        <p>กำลังโหลดโปรโมชั่นร้านค้า...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 7. ROLE WIKI ==================== -->
+            <section id="role-wiki" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>สารานุกรมบทบาท</h2>
+                        <p class="gg-page-sub">คลิกที่บทบาทใดก็ได้เพื่ออ่านความสามารถและสายอัปเกรดทั้งหมด</p>
+                    </div>
+                </div>
+
+                <div class="gg-filter-toolbar">
+                    <div class="gg-search-bar gg-search-compact">
+                        <span class="material-icons">search</span>
+                        <input type="text" id="role-search-input" placeholder="ค้นหาชื่อบทบาท หรือทีม (เช่น Seer, Werewolf)...">
+                    </div>
+                    <div class="gg-pill-group" id="role-team-filters">
+                        <button type="button" class="gg-pill active" data-rteam="ALL">ทั้งหมด</button>
+                        <button type="button" class="gg-pill" data-rteam="VILLAGER">ชาวบ้าน</button>
+                        <button type="button" class="gg-pill" data-rteam="WEREWOLF">หมาป่า</button>
+                        <button type="button" class="gg-pill" data-rteam="SOLO">เดี่ยว</button>
+                        <button type="button" class="gg-pill" data-rteam="RANDOM">สุ่ม</button>
+                    </div>
+                </div>
+
+                <div id="role-wiki-container">
+                    <div class="gg-loading">
+                        <span class="material-icons loading-spinner">sync</span>
+                        <p>กำลังโหลดข้อมูลบทบาท...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 8. GAME MODES ==================== -->
+            <section id="game-modes" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>โหมดเกมและการจัดบทบาท</h2>
+                        <p class="gg-page-sub">ตาราง Role Rotation และอัตราการสุ่มของแต่ละโหมดเกม</p>
+                    </div>
+                </div>
+
+                <div id="game-modes-container">
+                    <div class="gg-loading">
+                        <span class="material-icons loading-spinner">sync</span>
+                        <p>กำลังเตรียมข้อมูลโหมดเกม...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 9. QUEST WIKI ==================== -->
+            <section id="quest-wiki" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>สารานุกรมเควสแคลน</h2>
+                        <p class="gg-page-sub">ดูของรางวัลในเควสแคลนทั้งหมดทั้งแบบเหรียญทองและเพชร</p>
+                    </div>
+                    <div class="gg-pill-group" id="quest-type-filters">
+                        <button type="button" class="gg-pill active" data-qtype="ALL">ทั้งหมด</button>
+                        <button type="button" class="gg-pill" data-qtype="GOLD">🪙 เควสทอง</button>
+                        <button type="button" class="gg-pill" data-qtype="GEM">💎 เควสเพชร</button>
+                    </div>
+                </div>
+
+                <div id="quest-wiki-container" class="quest-grid">
+                    <div class="gg-loading" style="grid-column: 1 / -1;">
+                        <span class="material-icons loading-spinner">sync</span>
+                        <p>กำลังโหลดข้อมูลเควส...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 10. DONATE ==================== -->
+            <section id="donate" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>สนับสนุนผู้พัฒนา</h2>
+                        <p class="gg-page-sub">ช่วยสมทบทุนค่าเซิร์ฟเวอร์เพื่อให้ WAPI เปิดให้บริการฟรีต่อไป</p>
+                    </div>
+                </div>
+
+                <div class="gg-panel gg-donate-panel">
+                    <span class="material-icons gg-donate-icon">volunteer_activism</span>
+                    <h3>สนับสนุนค่าเซิร์ฟเวอร์และผู้พัฒนา</h3>
+                    <p class="gg-muted">หากคุณใช้งานแล้วชื่นชอบ สามารถช่วยสมทบทุนค่าเซิร์ฟเวอร์หรือเลี้ยงกาแฟผู้พัฒนาได้นะครับ เพื่อให้ระบบเปิดใช้งานได้ในระยะยาว</p>
+
+                    <div class="gg-qr-grid">
+                        <div class="gg-qr-card">
+                            <img src="004999129535570_20250528_140858.jpg" alt="PromptPay QR" class="qr-code">
+                            <strong>ชื่อบัญชี: นายพีรภัทร เพชรจันทร์เพ็ญ</strong>
+                            <span class="gg-qr-pp">โอนผ่านพร้อมเพย์ (PromptPay)</span>
+                        </div>
+                        <div class="gg-qr-card">
+                            <img src="ReceiveMoney_QR_2026-02-20_17.53.45.png" alt="TrueMoney QR" class="qr-code">
+                            <strong>ชื่อบัญชี: นายพีรภัทร เพชรจันทร์เพ็ญ</strong>
+                            <span class="gg-qr-tm">โอนผ่านทรูมันนี่วอลเล็ท</span>
+                        </div>
+                    </div>
+
+                    <div class="gg-donate-ign">
+                        <h4>ส่งของขวัญในเกม</h4>
+                        <p class="gg-muted">สามารถแอดเพื่อนมาส่งของขวัญในเกมได้เช่นกันครับ</p>
+                        <div class="gg-ign-pill">IGN: <span id="donate-ingame-username">Loading...</span></div>
+                    </div>
+                    <div class="gg-donate-thanks">ขอขอบคุณทุกการสนับสนุนครับ ❤️</div>
+                </div>
+            </section>
+
+            <!-- ==================== 11. SETTINGS ==================== -->
+            <section id="settings" class="page-content">
+                <div class="gg-page-header">
+                    <div>
+                        <h2>การตั้งค่า</h2>
+                        <p class="gg-page-sub">จัดการ Wolvesville Bot API Key และปรับแต่งธีมการแสดงผล</p>
+                    </div>
+                </div>
+
+                <div class="gg-settings-grid">
+                    <div class="gg-panel settings-group">
+                        <div class="gg-panel-title" style="margin-bottom:8px;">
+                            <span class="material-icons">vpn_key</span>
+                            <h3>Wolvesville API Key</h3>
+                        </div>
+                        <p class="gg-muted">กรุณาใส่ API Key ของ Wolvesville Bot ที่นี่ (บันทึกไว้ในเครื่องของคุณเท่านั้น)</p>
+                        <input type="text" id="api-key-input" class="gg-input" placeholder="Paste your API Key here...">
+                        <button id="save-api-key-btn" class="gg-btn-primary" style="width:100%;">บันทึก API Key</button>
+                        <p id="api-key-status" style="margin-top: 12px; font-weight: 700;"></p>
+                    </div>
+
+                    <div class="gg-panel">
+                        <div class="gg-panel-title" style="margin-bottom:8px;">
+                            <span class="material-icons">palette</span>
+                            <h3>ธีมการแสดงผล (Theme)</h3>
+                        </div>
+                        <p class="gg-muted" style="margin-bottom:16px;">ค่าเริ่มต้นจะซิงก์ตามธีมของระบบปฏิบัติการ (System) อัตโนมัติ สามารถเปลี่ยนได้ตลอดเวลา</p>
+                        <div class="theme-switcher theme-switcher-lg" role="group">
+                            <button type="button" class="theme-btn" data-theme-set="system">
+                                <span class="material-icons">brightness_auto</span>
+                                <span>ตามระบบ</span>
+                            </button>
+                            <button type="button" class="theme-btn" data-theme-set="light">
+                                <span class="material-icons">light_mode</span>
+                                <span>สว่าง</span>
+                            </button>
+                            <button type="button" class="theme-btn" data-theme-set="dark">
+                                <span class="material-icons">dark_mode</span>
+                                <span>มืด</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gg-panel" style="margin-top: 20px;">
+                    <div class="gg-panel-title" style="margin-bottom:10px;">
+                        <span class="material-icons">help_outline</span>
+                        <h3>วิธีหา API Key จากในเกม Wolvesville</h3>
+                    </div>
+                    <p class="gg-muted" style="margin-bottom:18px;">สำหรับผู้ที่ยังไม่มี API Key สามารถสร้าง Bot และคัดลอก Key ได้ใน 2 ขั้นตอน:</p>
+
+                    <div class="gg-guide-grid">
+                        <div class="gg-guide-step">
+                            <span class="gg-step-num">STEP 1</span>
+                            <p>เข้าเกม Wolvesville แล้วกดที่เมนู <strong>การตั้งค่า (ฟันเฟือง)</strong> ที่มุมขวาบน</p>
+                            <img src="settings-menu.png" alt="Settings Menu">
+                        </div>
+                        <div class="gg-guide-step">
+                            <span class="gg-step-num">STEP 2</span>
+                            <p>เลื่อนลงมาล่างสุดที่หัวข้อ <strong>Advanced</strong> แล้วกดปุ่ม <strong>API key</strong> เพื่อคัดลอก</p>
+                            <img src="api-key.png" alt="API Key Settings">
+                        </div>
+                    </div>
+
+                    <div class="gg-alert-danger">
+                        <span class="material-icons">gpp_bad</span>
+                        <div>
+                            <strong>คำเตือนความปลอดภัย:</strong> API Key เปรียบเสมือนรหัสผ่านของบอท ห้ามส่ง Key นี้ให้ผู้อื่นเด็ดขาด! เว็บไซต์นี้เก็บ Key ไว้เฉพาะใน LocalStorage บนเครื่องของคุณเท่านั้น
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="gg-footer">
+                <div>
+                    <strong>Wolvesville API Dashboard | พัฒนาและออกแบบโดย PingkungXD & gemini</strong>
+                </div>
+                <div class="gg-footer-right">
+                    <span class="gg-ver-badge">v3.0.5</span>
+                </div>
+            </footer>
+        </main>
+
+        <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+        <nav class="gg-bottom-nav" aria-label="แถบเมนูล่าง">
+            <a href="#" class="nav-link gg-bnav-item" data-page="dashboard">
+                <span class="material-icons">home</span>
+                <span>หน้าแรก</span>
+            </a>
+            <a href="#" class="nav-link gg-bnav-item" data-page="player-search">
+                <span class="material-icons">person_search</span>
+                <span>ผู้เล่น</span>
+            </a>
+            <a href="#" class="nav-link gg-bnav-item" data-page="clan-manager">
+                <span class="material-icons">shield</span>
+                <span>แคลน</span>
+            </a>
+            <a href="#" class="nav-link gg-bnav-item" data-page="ranked-hub">
+                <span class="material-icons">emoji_events</span>
+                <span>อันดับ</span>
+            </a>
+            <button type="button" class="gg-bnav-item" id="bottom-nav-more">
+                <span class="material-icons">grid_view</span>
+                <span>เพิ่มเติม</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Floating Feedback Button -->
+    <button id="floating-feedback-btn" class="fab-feedback" title="ส่งฟีดแบคแจ้งปัญหา">
+        <span class="material-icons">rate_review</span>
+    </button>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="custom-modal-overlay" style="display: none;">
+        <div class="custom-modal-box">
+            <button id="close-feedback-modal" class="modal-close-btn"><span class="material-icons">close</span></button>
+            <h3 class="gg-modal-title">
+                <span class="material-icons">rate_review</span> ส่งฟีดแบค
+            </h3>
+            <p class="gg-muted" style="margin-bottom: 16px;">พบเจอบัค หรือมีไอเดียใหม่ๆ พิมพ์บอกเราและแนบรูปภาพได้เลยครับ!</p>
+
+            <div class="gg-field">
+                <label>หัวข้อ</label>
+                <select id="feedback-topic" class="form-input">
+                    <option value="bug">🐛 รายงานปัญหา (Bug)</option>
+                    <option value="suggestion">💡 เสนอแนะ (Suggestion)</option>
+                    <option value="other">📝 อื่นๆ (Other)</option>
+                </select>
+            </div>
+
+            <div class="gg-field">
+                <label>รายละเอียด</label>
+                <textarea id="feedback-msg" rows="4" class="form-input" placeholder="พิมพ์ข้อความของคุณที่นี่..."></textarea>
+            </div>
+
+            <div class="gg-field">
+                <label>แนบรูปภาพ (ถ้ามี)</label>
+                <input type="file" id="feedback-image" accept="image/png, image/jpeg, image/gif" class="form-input">
+            </div>
+
+            <button id="submit-feedback-btn" class="submit-btn">
+                <span class="material-icons" style="font-size: 20px;">send</span>
+                <span>ส่งข้อความ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Image Viewer Modal -->
+    <div id="image-viewer-modal" class="custom-modal-overlay" style="display: none; z-index: 4000;">
+        <div class="gg-img-viewer-box">
+            <button id="close-image-viewer" class="modal-close-btn gg-img-close">
+                <span class="material-icons">close</span>
+            </button>
+            <img id="image-viewer-img" src="" class="gg-viewer-img" alt="Preview">
+        </div>
+    </div>
+
+    <script src="script.js?v=3.0.11"></script>
+    <script src="features-v2.js?v=3.0.11"></script>
+</body>
+</html>
